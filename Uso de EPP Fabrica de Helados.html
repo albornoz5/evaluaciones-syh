@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación - Uso de EPP Fábrica de Helados</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f7; margin: 0; padding: 20px; user-select: none; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #2E7D32; padding-bottom: 10px; }
+        .user-info-block { margin-bottom: 25px; padding: 20px; background: #e8f5e9; border-radius: 5px; border: 1px solid #c8e6c9; }
+        .user-info-block label { display: block; font-weight: bold; margin-bottom: 8px; color: #2c3e50; }
+        .user-info-block input[type="text"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        .question-block { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .question-text { font-weight: bold; color: #34495e; margin-bottom: 12px; font-size: 16px; }
+        .option-label { display: block; margin-bottom: 10px; cursor: pointer; padding: 12px; border-radius: 4px; border: 1px solid #ddd; transition: background-color 0.2s; }
+        .option-label:hover { background-color: #f1f8e9; }
+        input[type="radio"] { margin-right: 10px; }
+        button { display: block; width: 100%; padding: 15px; background-color: #2E7D32; color: white; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:hover { background-color: #1b5e20; }
+
+        #results { margin-top: 30px; padding: 20px; background-color: #fff; border: 2px solid #2E7D32; border-radius: 8px; display: none; }
+        .feedback-item { margin-bottom: 15px; padding: 15px; border-radius: 5px; border-left: 5px solid #ccc; }
+        .feedback-correct { background-color: #d4efdf; border-left-color: #27ae60; }
+        .feedback-incorrect { background-color: #f9ebea; border-left-color: #e74c3c; }
+        .correct-answer-text { font-weight: bold; color: #c0392b; margin-top: 5px; display: block; }
+
+        @media print { body { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+    <div class="container">
+        <h1>Evaluación: Uso de EPP - Fábrica de Helados</h1>
+
+        <form id="quizForm">
+            <div class="user-info-block">
+                <label for="fullName">Apellido y Nombre: *</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Ingrese nombre y apellido completo">
+
+                <label for="sector">Sector: *</label>
+                <input type="text" id="sector" name="sector" required placeholder="Ingrese su sector de trabajo">
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <button type="button" onclick="submitQuiz()">Finalizar y Descargar Registro (CSV)</button>
+        </form>
+
+        <div id="results">
+            <h2 style="text-align: center;">Resultado Final: <span id="finalScore"></span></h2>
+            <div id="feedbackList"></div>
+            <p style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 20px;">
+                Planilla de registro generada y descargada automáticamente.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "q1",
+                text: "1. ¿Qué es un Elemento de Protección Personal (EPP)?",
+                options: ["A) Un elemento que protege las partes del cuerpo que se encuentran expuestas a riesgos durante la ejecución de la actividad laboral.", "B) Una herramienta que elimina por completo el peligro en su origen.", "C) Un accesorio opcional que solo se utiliza durante las inspecciones."],
+                correct: "A"
+            },
+            {
+                id: "q2",
+                text: "2. En la industria alimentaria, el EPP cumple una función de \"doble barrera\" porque:",
+                options: ["A) Protege únicamente al consumidor final del producto.", "B) Protege la salud del trabajador frente a riesgos y actúa como barrera sanitaria que evita contaminar el helado con patógenos, cabellos o partículas.", "C) Reemplaza el lavado de manos y la higiene personal del operario."],
+                correct: "B"
+            },
+            {
+                id: "q3",
+                text: "3. Respecto a los derechos y obligaciones sobre los EPP:",
+                options: ["A) Es obligación del trabajador comprar sus propios elementos de protección.", "B) El empleador solo debe entregar EPP al personal jerárquico.", "C) Es obligación del empleador proporcionarlos, y obligación de los trabajadores utilizarlos y conservarlos."],
+                correct: "C"
+            },
+            {
+                id: "q4",
+                text: "4. ¿Cuáles son los riesgos de la exposición constante al frío extremo (cámaras de -18°C a -28°C y túneles de congelación de -30°C a -40°C)?",
+                options: ["A) Estrés térmico, hipotermia y congelamiento.", "B) Solo un leve resfrío pasajero sin importancia.", "C) Quemaduras químicas e intoxicaciones."],
+                correct: "A"
+            },
+            {
+                id: "q5",
+                text: "5. En el sistema de protección multicapas para el frío, ¿en qué consiste la Capa 1 (interior)?",
+                options: ["A) Campera y pantalón térmicos certificados con cierres herméticos.", "B) Ropa íntima transpirable sintética que ayuda a evacuar el sudor y mantiene la piel seca.", "C) Suéter de lana o fibra polar de alta densidad."],
+                correct: "B"
+            },
+            {
+                id: "q6",
+                text: "6. Para temperaturas inferiores a -18°C, ¿qué descanso de recuperación térmica corresponde?",
+                options: ["A) 15 minutos de descanso por cada 45 minutos de exposición, realizado en zonas a temperatura ambiente.", "B) 10 minutos de descanso por cada 8 horas, dentro de la misma cámara.", "C) No se requieren descansos si el operario está bien abrigado."],
+                correct: "A"
+            },
+            {
+                id: "q7",
+                text: "7. ¿Cómo debe utilizarse la cofia sanitaria?",
+                options: ["A) Cubriendo solo la parte superior de la cabeza.", "B) Únicamente cuando hay visitas o auditorías en la planta.", "C) Cubriendo el 100% del cabello; el personal con barba o bigote debe usar además cubrebarbas desechable."],
+                correct: "C"
+            },
+            {
+                id: "q8",
+                text: "8. ¿Con qué frecuencia deben reemplazarse los guantes de nitrilo desechables?",
+                options: ["A) Cada 2 a 4 horas de uso continuo, o inmediatamente si se dañan, rompen o se cambia de tarea.", "B) Una sola vez por jornada, al ingresar a la planta.", "C) No es necesario cambiarlos ni lavarse las manos si no se ven sucios."],
+                correct: "A"
+            },
+            {
+                id: "q9",
+                text: "9. Durante la limpieza CIP (con sosa cáustica al 50% y ácido nítrico al 60%, a 60°C-80°C), ¿qué EPP es obligatorio?",
+                options: ["A) Solo guantes de algodón y barbijo común.", "B) Guantes químicos certificados (Norma EN 374) de manga larga, antiparras estancas o pantalla facial completa, delantal impermeable químico y mascarilla con filtro si hay aerosoles.", "C) Únicamente la cofia sanitaria y el uniforme blanco de planta."],
+                correct: "B"
+            },
+            {
+                id: "q10",
+                text: "10. Para prevenir resbalones y caídas en los pisos húmedos de la planta, ¿qué calzado corresponde usar?",
+                options: ["A) Zapatillas deportivas comunes de suela lisa.", "B) Botas blancas de PVC o poliuretano de caña alta (mínimo 30 cm) con suela antideslizante certificada (EN ISO 20345 / 20347).", "C) Sandalias abiertas para evitar la humedad."],
+                correct: "B"
+            }
+        ];
+
+        // Renderizar preguntas
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach(q => {
+            let html = `<div class="question-block"><div class="question-text">${q.text}</div>`;
+            q.options.forEach(opt => {
+                const letter = opt.charAt(0);
+                html += `<label class="option-label"><input type="radio" name="${q.id}" value="${letter}"> ${opt}</label>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+
+        function submitQuiz() {
+            const name = document.getElementById('fullName').value.trim();
+            const sector = document.getElementById('sector').value.trim();
+
+            if (!name || !sector) {
+                alert("Por favor, ingrese Nombre, Apellido y Sector.");
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('quizForm'));
+            let score = 0;
+            let resultsCSV = [];
+            let feedbackHTML = "";
+
+            for (let i = 0; i < quizData.length; i++) {
+                const item = quizData[i];
+                const userAns = formData.get(item.id);
+
+                if (!userAns) {
+                    alert("Debe responder todas las preguntas.");
+                    return;
+                }
+
+                const isCorrect = (userAns === item.correct);
+                if (isCorrect) score++;
+                resultsCSV.push(isCorrect ? "CORRECTA" : "INCORRECTA");
+
+                feedbackHTML += `
+                    <div class="feedback-item ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
+                        <strong>${item.text}</strong><br>
+                        Resultado: ${isCorrect ? '✅ Correcta' : '❌ Incorrecta'}
+                        ${!isCorrect ? `<span class="correct-answer-text">La respuesta correcta era: ${item.options.find(o => o.startsWith(item.correct))}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Datos para el CSV - Puntuación después de Nombre según corrección previa
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-AR');
+            const scoreValue = score;
+
+            const header = ["Fecha", "Apellido y Nombre", "Sector", "Puntuacion", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"];
+            const dataRow = [dateStr, name, sector, scoreValue, ...resultsCSV];
+
+            const lineBreak = "\r\n";
+            let csvContent = "sep=;" + lineBreak;
+            csvContent += header.join(";") + lineBreak;
+            csvContent += dataRow.join(";");
+
+            const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            // Actualizar Interfaz
+            document.getElementById('finalScore').innerText = `${score} / 10`;
+            document.getElementById('feedbackList').innerHTML = feedbackHTML;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('quizForm').style.display = 'none';
+
+            // Descarga
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Evaluacion_Uso_EPP_${name.replace(/ /g, "_")}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

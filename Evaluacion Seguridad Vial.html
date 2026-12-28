@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación - Seguridad Vial e In Itínere</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f7; margin: 0; padding: 20px; user-select: none; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #2E7D32; padding-bottom: 10px; }
+        .user-info-block { margin-bottom: 25px; padding: 20px; background: #e8f5e9; border-radius: 5px; border: 1px solid #c8e6c9; }
+        .user-info-block label { display: block; font-weight: bold; margin-bottom: 8px; color: #2c3e50; }
+        .user-info-block input[type="text"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        .question-block { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .question-text { font-weight: bold; color: #34495e; margin-bottom: 12px; font-size: 16px; }
+        .option-label { display: block; margin-bottom: 10px; cursor: pointer; padding: 12px; border-radius: 4px; border: 1px solid #ddd; transition: background-color 0.2s; }
+        .option-label:hover { background-color: #f1f8e9; }
+        input[type="radio"] { margin-right: 10px; }
+        button { display: block; width: 100%; padding: 15px; background-color: #2E7D32; color: white; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:hover { background-color: #1b5e20; }
+
+        #results { margin-top: 30px; padding: 20px; background-color: #fff; border: 2px solid #2E7D32; border-radius: 8px; display: none; }
+        .feedback-item { margin-bottom: 15px; padding: 15px; border-radius: 5px; border-left: 5px solid #ccc; }
+        .feedback-correct { background-color: #d4efdf; border-left-color: #27ae60; }
+        .feedback-incorrect { background-color: #f9ebea; border-left-color: #e74c3c; }
+        .correct-answer-text { font-weight: bold; color: #c0392b; margin-top: 5px; display: block; }
+
+        @media print { body { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+    <div class="container">
+        <h1>Evaluación: Seguridad Vial e In Itínere</h1>
+
+        <form id="quizForm">
+            <div class="user-info-block">
+                <label for="fullName">Apellido y Nombre: *</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Ingrese nombre y apellido completo">
+
+                <label for="sector">Sector: *</label>
+                <input type="text" id="sector" name="sector" required placeholder="Ingrese su sector de trabajo">
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <button type="button" onclick="submitQuiz()">Finalizar y Descargar Registro (CSV)</button>
+        </form>
+
+        <div id="results">
+            <h2 style="text-align: center;">Resultado Final: <span id="finalScore"></span></h2>
+            <div id="feedbackList"></div>
+            <p style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 20px;">
+                Planilla de registro generada y descargada automáticamente.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "q1",
+                text: "1. ¿Qué busca la estrategia de \"Manejo Defensivo\" en Argentina?",
+                options: ["A) Priorizar la velocidad para reducir tiempos de traslado.", "B) Reducir accidentes anticipándose a errores ajenos y peligros del entorno.", "C) Utilizar únicamente vehículos con blindaje especial."],
+                correct: "B"
+            },
+            {
+                id: "q2",
+                text: "2. A 90 km/h, ¿qué distancia recorre un vehículo en 3/4 de segundo (tiempo de reacción)?",
+                options: ["A) 5 metros.", "B) 19 metros.", "C) 29 metros."],
+                correct: "B"
+            },
+            {
+                id: "q3",
+                text: "3. ¿Cuál es el procedimiento ante un vehículo que viene de frente e invade su vía?",
+                options: ["A) Acelerar para intentar esquivarlo por la izquierda.", "B) Aminorar la marcha, usar bocina o luces y, si es necesario, desviarse.", "C) Mantener el carril sin realizar ninguna maniobra."],
+                correct: "B"
+            },
+            {
+                id: "q4",
+                text: "4. ¿Cómo define la ley el accidente \"In Itínere\"?",
+                options: ["A) Siniestro en el trayecto directo hogar-trabajo sin desvíos ajenos.", "B) Cualquier accidente ocurrido en la vía pública durante el día.", "C) Solo accidentes ocurridos dentro de las instalaciones de la empresa."],
+                correct: "A"
+            },
+            {
+                id: "q5",
+                text: "5. ¿Por qué motivos se puede modificar el trayecto in itínere declarado?",
+                options: ["A) Compras personales o trámites bancarios imprevistos.", "B) Estudio, otro empleo o atención de familiar directo enfermo.", "C) El trayecto no puede modificarse bajo ninguna circunstancia."],
+                correct: "B"
+            },
+            {
+                id: "q6",
+                text: "6. ¿Qué debe hacer primero tras un accidente in itínere?",
+                options: ["A) Comunicar el siniestro al empleador para que informe a la ART.", "B) Esperar al día siguiente para ver si los síntomas persisten.", "C) Llamar únicamente a un abogado particular."],
+                correct: "A"
+            },
+            {
+                id: "q7",
+                text: "7. ¿Se considera in itínere el traslado entre dos puestos de trabajo diferentes?",
+                options: ["A) Sí, porque ocurre en la vía pública.", "B) No, es un accidente laboral convencional ya que ocurre durante el trabajo.", "C) Sí, siempre que se use el transporte público."],
+                correct: "B"
+            },
+            {
+                id: "q8",
+                text: "8. Si la ART rechaza un accidente in itínere, ¿qué debe hacer el trabajador?",
+                options: ["A) Pagar los gastos médicos de forma particular.", "B) Dirigirse a la Comisión Médica correspondiente con la denuncia.", "C) Iniciar una denuncia policial únicamente."],
+                correct: "B"
+            },
+            {
+                id: "q9",
+                text: "9. ¿Qué porcentaje de fallecimientos en el Sistema de Riesgos del Trabajo son in itínere?",
+                options: ["A) El 10%.", "B) El 25%.", "C) El 45%."],
+                correct: "C"
+            },
+            {
+                id: "q10",
+                text: "10. ¿Cuál es el riesgo de los \"ángulos muertos\" para los motociclistas?",
+                options: ["A) Las motos son menos visibles para los conductores de vehículos grandes.", "B) Son zonas donde el viento sopla con más fuerza.", "C) Son tramos de la ruta sin iluminación artificial."],
+                correct: "A"
+            }
+        ];
+
+        // Renderizar preguntas
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach(q => {
+            let html = `<div class="question-block"><div class="question-text">${q.text}</div>`;
+            q.options.forEach(opt => {
+                const letter = opt.charAt(0);
+                html += `<label class="option-label"><input type="radio" name="${q.id}" value="${letter}"> ${opt}</label>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+
+        function submitQuiz() {
+            const name = document.getElementById('fullName').value.trim();
+            const sector = document.getElementById('sector').value.trim();
+
+            if (!name || !sector) {
+                alert("Por favor, ingrese Nombre, Apellido y Sector.");
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('quizForm'));
+            let score = 0;
+            let resultsCSV = [];
+            let feedbackHTML = "";
+
+            for (let i = 0; i < quizData.length; i++) {
+                const item = quizData[i];
+                const userAns = formData.get(item.id);
+
+                if (!userAns) {
+                    alert("Debe responder todas las preguntas.");
+                    return;
+                }
+
+                const isCorrect = (userAns === item.correct);
+                if (isCorrect) score++;
+                resultsCSV.push(isCorrect ? "CORRECTA" : "INCORRECTA");
+
+                feedbackHTML += `
+                    <div class="feedback-item ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
+                        <strong>${item.text}</strong><br>
+                        Resultado: ${isCorrect ? '✅ Correcta' : '❌ Incorrecta'}
+                        ${!isCorrect ? `<span class="correct-answer-text">La respuesta correcta era: ${item.options.find(o => o.startsWith(item.correct))}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Datos para el CSV - Puntuación después de Nombre según corrección previa
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-AR');
+            const scoreValue = score;
+
+            const header = ["Fecha", "Apellido y Nombre", "Sector", "Puntuacion", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"];
+            const dataRow = [dateStr, name, sector, scoreValue, ...resultsCSV];
+
+            const lineBreak = "\r\n";
+            let csvContent = "sep=;" + lineBreak;
+            csvContent += header.join(";") + lineBreak;
+            csvContent += dataRow.join(";");
+
+            const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            // Actualizar Interfaz
+            document.getElementById('finalScore').innerText = `${score} / 10`;
+            document.getElementById('feedbackList').innerHTML = feedbackHTML;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('quizForm').style.display = 'none';
+
+            // Descarga
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Evaluacion_Seguridad_Vial_${name.replace(/ /g, "_")}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

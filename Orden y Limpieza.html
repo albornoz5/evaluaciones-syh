@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación - Orden y Limpieza</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f7; margin: 0; padding: 20px; user-select: none; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #2E7D32; padding-bottom: 10px; }
+        .user-info-block { margin-bottom: 25px; padding: 20px; background: #e8f5e9; border-radius: 5px; border: 1px solid #c8e6c9; }
+        .user-info-block label { display: block; font-weight: bold; margin-bottom: 8px; color: #2c3e50; }
+        .user-info-block input[type="text"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        .question-block { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .question-text { font-weight: bold; color: #34495e; margin-bottom: 12px; font-size: 16px; }
+        .option-label { display: block; margin-bottom: 10px; cursor: pointer; padding: 12px; border-radius: 4px; border: 1px solid #ddd; transition: background-color 0.2s; }
+        .option-label:hover { background-color: #f1f8e9; }
+        input[type="radio"] { margin-right: 10px; }
+        button { display: block; width: 100%; padding: 15px; background-color: #2E7D32; color: white; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:hover { background-color: #1b5e20; }
+
+        #results { margin-top: 30px; padding: 20px; background-color: #fff; border: 2px solid #2E7D32; border-radius: 8px; display: none; }
+        .feedback-item { margin-bottom: 15px; padding: 15px; border-radius: 5px; border-left: 5px solid #ccc; }
+        .feedback-correct { background-color: #d4efdf; border-left-color: #27ae60; }
+        .feedback-incorrect { background-color: #f9ebea; border-left-color: #e74c3c; }
+        .correct-answer-text { font-weight: bold; color: #c0392b; margin-top: 5px; display: block; }
+
+        @media print { body { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+    <div class="container">
+        <h1>Evaluación: Orden y Limpieza</h1>
+
+        <form id="quizForm">
+            <div class="user-info-block">
+                <label for="fullName">Apellido y Nombre: *</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Ingrese nombre y apellido completo">
+
+                <label for="sector">Sector: *</label>
+                <input type="text" id="sector" name="sector" required placeholder="Ingrese su sector de trabajo">
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <button type="button" onclick="submitQuiz()">Finalizar y Descargar Registro (CSV)</button>
+        </form>
+
+        <div id="results">
+            <h2 style="text-align: center;">Resultado Final: <span id="finalScore"></span></h2>
+            <div id="feedbackList"></div>
+            <p style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 20px;">
+                Planilla de registro generada y descargada automáticamente.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "q1",
+                text: "1. Velar por el orden y la limpieza del lugar de trabajo es, ante todo, un:",
+                options: ["A) Principio básico de seguridad.", "B) Requisito opcional que solo aplica a las oficinas.", "C) Trámite administrativo sin impacto en los accidentes."],
+                correct: "A"
+            },
+            {
+                id: "q2",
+                text: "2. ¿Qué tipo de accidentes se producen con frecuencia por un ambiente desordenado o sucio?",
+                options: ["A) Golpes y caídas por suelos resbaladizos, materiales fuera de lugar y acumulación de material sobrante.", "B) Únicamente accidentes eléctricos.", "C) Solo enfermedades respiratorias por el polvo."],
+                correct: "A"
+            },
+            {
+                id: "q3",
+                text: "3. ¿Cuál de los siguientes es un beneficio del orden y la limpieza?",
+                options: ["A) Aumenta la cantidad de material sobrante almacenado.", "B) Reduce el riesgo de accidentes, aumenta el espacio disponible y ahorra tiempo y materiales.", "C) Hace el trabajo más lento y menos productivo."],
+                correct: "B"
+            },
+            {
+                id: "q4",
+                text: "4. ¿Con qué frecuencia se debe aplicar el orden y la limpieza?",
+                options: ["A) Una vez por semana.", "B) Una vez al mes o cada 15 días.", "C) Diariamente, como un hábito en cada sitio de trabajo."],
+                correct: "C"
+            },
+            {
+                id: "q5",
+                text: "5. ¿Qué es el método de las 5S?",
+                options: ["A) Una técnica de gestión japonesa que crea espacios de trabajo más organizados, despejados, seguros y limpios.", "B) Una norma europea de cinco pasos para apagar incendios.", "C) Un software para registrar inventarios."],
+                correct: "A"
+            },
+            {
+                id: "q6",
+                text: "6. La primera S, CLASIFICAR (SEIRI), consiste en:",
+                options: ["A) Conservar impecable todo el lugar de trabajo.", "B) Separar los materiales innecesarios y desecharlos.", "C) Practicar diariamente las normas de forma personal y grupal."],
+                correct: "B"
+            },
+            {
+                id: "q7",
+                text: "7. La segunda S, ORDENAR (SEITON), se resume en el principio:",
+                options: ["A) \"Menos limpias cuando menos ensucias\".", "B) \"Un lugar para cada cosa y cada cosa en su lugar\".", "C) \"Lo que rara vez se usa al almacén\"."],
+                correct: "B"
+            },
+            {
+                id: "q8",
+                text: "8. La tercera S, LIMPIAR (SEISO), busca:",
+                options: ["A) Dejar impecable el lugar de trabajo y verificar la operatividad de los equipos.", "B) Establecer estándares y normas visuales con fotografías.", "C) Definir la cantidad de stock de cada material."],
+                correct: "A"
+            },
+            {
+                id: "q9",
+                text: "9. La cuarta S, ESTANDARIZAR O MANTENER (SEIKETSU), tiene como objetivo:",
+                options: ["A) Eliminar todos los objetos del puesto de trabajo.", "B) Conservar impecable el lugar de trabajo y normalizar los procedimientos diarios de mantenimiento.", "C) Separar y desechar los materiales innecesarios."],
+                correct: "B"
+            },
+            {
+                id: "q10",
+                text: "10. La quinta S, DISCIPLINA (SHITSUKE), apunta a:",
+                options: ["A) Alcanzar la capacidad autónoma de aplicar constantemente las técnicas anteriores.", "B) Realizar una única limpieza profunda al año.", "C) Colocar objetos ornamentales y personales sin límite."],
+                correct: "A"
+            }
+        ];
+
+        // Renderizar preguntas
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach(q => {
+            let html = `<div class="question-block"><div class="question-text">${q.text}</div>`;
+            q.options.forEach(opt => {
+                const letter = opt.charAt(0);
+                html += `<label class="option-label"><input type="radio" name="${q.id}" value="${letter}"> ${opt}</label>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+
+        function submitQuiz() {
+            const name = document.getElementById('fullName').value.trim();
+            const sector = document.getElementById('sector').value.trim();
+
+            if (!name || !sector) {
+                alert("Por favor, ingrese Nombre, Apellido y Sector.");
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('quizForm'));
+            let score = 0;
+            let resultsCSV = [];
+            let feedbackHTML = "";
+
+            for (let i = 0; i < quizData.length; i++) {
+                const item = quizData[i];
+                const userAns = formData.get(item.id);
+
+                if (!userAns) {
+                    alert("Debe responder todas las preguntas.");
+                    return;
+                }
+
+                const isCorrect = (userAns === item.correct);
+                if (isCorrect) score++;
+                resultsCSV.push(isCorrect ? "CORRECTA" : "INCORRECTA");
+
+                feedbackHTML += `
+                    <div class="feedback-item ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
+                        <strong>${item.text}</strong><br>
+                        Resultado: ${isCorrect ? '✅ Correcta' : '❌ Incorrecta'}
+                        ${!isCorrect ? `<span class="correct-answer-text">La respuesta correcta era: ${item.options.find(o => o.startsWith(item.correct))}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Datos para el CSV - Puntuación después de Nombre según corrección previa
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-AR');
+            const scoreValue = score;
+
+            const header = ["Fecha", "Apellido y Nombre", "Sector", "Puntuacion", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"];
+            const dataRow = [dateStr, name, sector, scoreValue, ...resultsCSV];
+
+            const lineBreak = "\r\n";
+            let csvContent = "sep=;" + lineBreak;
+            csvContent += header.join(";") + lineBreak;
+            csvContent += dataRow.join(";");
+
+            const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            // Actualizar Interfaz
+            document.getElementById('finalScore').innerText = `${score} / 10`;
+            document.getElementById('feedbackList').innerHTML = feedbackHTML;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('quizForm').style.display = 'none';
+
+            // Descarga
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Evaluacion_Orden_Limpieza_${name.replace(/ /g, "_")}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

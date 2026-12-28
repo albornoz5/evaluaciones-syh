@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluación - Seguridad en Herramientas Manuales y Eléctricas</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f4f7; margin: 0; padding: 20px; user-select: none; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #2E7D32; padding-bottom: 10px; }
+        .user-info-block { margin-bottom: 25px; padding: 20px; background: #e8f5e9; border-radius: 5px; border: 1px solid #c8e6c9; }
+        .user-info-block label { display: block; font-weight: bold; margin-bottom: 8px; color: #2c3e50; }
+        .user-info-block input[type="text"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #bdc3c7; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        .question-block { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .question-text { font-weight: bold; color: #34495e; margin-bottom: 12px; font-size: 16px; }
+        .option-label { display: block; margin-bottom: 10px; cursor: pointer; padding: 12px; border-radius: 4px; border: 1px solid #ddd; transition: background-color 0.2s; }
+        .option-label:hover { background-color: #f1f8e9; }
+        input[type="radio"] { margin-right: 10px; }
+        button { display: block; width: 100%; padding: 15px; background-color: #2E7D32; color: white; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:hover { background-color: #1b5e20; }
+
+        #results { margin-top: 30px; padding: 20px; background-color: #fff; border: 2px solid #2E7D32; border-radius: 8px; display: none; }
+        .feedback-item { margin-bottom: 15px; padding: 15px; border-radius: 5px; border-left: 5px solid #ccc; }
+        .feedback-correct { background-color: #d4efdf; border-left-color: #27ae60; }
+        .feedback-incorrect { background-color: #f9ebea; border-left-color: #e74c3c; }
+        .correct-answer-text { font-weight: bold; color: #c0392b; margin-top: 5px; display: block; }
+
+        @media print { body { display: none; } }
+    </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+    <div class="container">
+        <h1>Evaluación: Seguridad en Herramientas Manuales y Eléctricas</h1>
+
+        <form id="quizForm">
+            <div class="user-info-block">
+                <label for="fullName">Apellido y Nombre: *</label>
+                <input type="text" id="fullName" name="fullName" required placeholder="Ingrese nombre y apellido completo">
+
+                <label for="sector">Sector: *</label>
+                <input type="text" id="sector" name="sector" required placeholder="Ingrese su sector de trabajo">
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <button type="button" onclick="submitQuiz()">Finalizar y Descargar Registro (CSV)</button>
+        </form>
+
+        <div id="results">
+            <h2 style="text-align: center;">Resultado Final: <span id="finalScore"></span></h2>
+            <div id="feedbackList"></div>
+            <p style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 20px;">
+                Planilla de registro generada y descargada automáticamente.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                id: "q1",
+                text: "1. ¿Qué se debe hacer con una herramienta que está dañada?",
+                options: ["A) Seguir usándola con cuidado hasta terminar la tarea.", "B) Quitarla de servicio y etiquetarla con la leyenda \"No usar\".", "C) Repararla en el momento con cinta o alambre."],
+                correct: "B"
+            },
+            {
+                id: "q2",
+                text: "2. ¿Qué es una herramienta de poder?",
+                options: ["A) Cualquier herramienta que requiera energía eléctrica, neumática o hidráulica para funcionar.", "B) Cualquier herramienta que funcione solo con la fuerza manual del operador.", "C) Únicamente las herramientas de gran tamaño."],
+                correct: "A"
+            },
+            {
+                id: "q3",
+                text: "3. ¿Cuál es el uso correcto de un destornillador?",
+                options: ["A) Usarlo como martillo cuando no hay uno a mano.", "B) Usarlo como cincel, punzón o palanca si la tarea lo requiere.", "C) Usar el tamaño y tipo correcto, inspeccionar que no tenga el mango roto ni la pala doblada y no usarlo con las manos mojadas o grasosas."],
+                correct: "C"
+            },
+            {
+                id: "q4",
+                text: "4. ¿Qué precaución corresponde al uso de pinzas?",
+                options: ["A) No usarlas como martillo o llave, no agregarles un tubo para hacer más palanca y usar guantes al hacer cortes.", "B) Agregarles un tubo para hacer mejor palanca.", "C) Usarlas como llave para ajustar tuercas."],
+                correct: "A"
+            },
+            {
+                id: "q5",
+                text: "5. ¿Cómo se debe trabajar con una llave?",
+                options: ["A) Empujarla siempre con todo el peso del cuerpo.", "B) Tirar siempre de la llave, no empujarla, y no usar llaves dobladas, rajadas o con puntas dañadas.", "C) Usar un calce para hacerla encajar si no es de la medida."],
+                correct: "B"
+            },
+            {
+                id: "q6",
+                text: "6. Para proteger al trabajador de choques eléctricos, las herramientas eléctricas deben:",
+                options: ["A) Tener el cable lo más largo posible.", "B) Tener la pata de tierra cortada para que entre en cualquier toma.", "C) Tener cable de tres patas conectado a una toma con tierra, estar doble aisladas o alimentarse con un transformador aislado de bajo voltaje."],
+                correct: "C"
+            },
+            {
+                id: "q7",
+                text: "7. ¿Cuál de estas prácticas con herramientas eléctricas es correcta?",
+                options: ["A) Desenchufarlas tirando del cable y transportarlas tomándolas del cable.", "B) No usar cables con uniones, alambres expuestos, terminales desgastados o pata a tierra rota, y no dejar una herramienta encendida sin atender.", "C) Fijar los cables con grapas para que no se muevan."],
+                correct: "B"
+            },
+            {
+                id: "q8",
+                text: "8. ¿Cuáles son fuentes principales de accidente con la amoladora?",
+                options: ["A) Disco incorrecto para la tarea, enchufes deteriorados, velocidades mayores a las del fabricante, montaje incorrecto del disco y falta del protector.", "B) Únicamente el ruido que produce la máquina.", "C) Usar la amoladora con el protector colocado."],
+                correct: "A"
+            },
+            {
+                id: "q9",
+                text: "9. Antes de colocar un disco en la amoladora, ¿qué se debe comprobar?",
+                options: ["A) Que el disco sea del color correcto.", "B) Que el disco sea lo más grande posible, sin importar su velocidad.", "C) Que la velocidad de la máquina no sea superior a la indicada en el disco, que el disco tenga la marca EN 12413 y fecha de caducidad, y que no esté dañado."],
+                correct: "C"
+            },
+            {
+                id: "q10",
+                text: "10. Al cortar con la amoladora, ¿qué se debe hacer?",
+                options: ["A) Retirar la protección para ver mejor el corte y forzar el disco para terminar más rápido.", "B) Fijar bien la pieza, cortar siempre en línea recta, dejar que el disco corte con libertad y usar equipos de protección.", "C) Hacer curvas al cortar y sostener la pieza con la mano."],
+                correct: "B"
+            }
+        ];
+
+        // Renderizar preguntas
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach(q => {
+            let html = `<div class="question-block"><div class="question-text">${q.text}</div>`;
+            q.options.forEach(opt => {
+                const letter = opt.charAt(0);
+                html += `<label class="option-label"><input type="radio" name="${q.id}" value="${letter}"> ${opt}</label>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+
+        function submitQuiz() {
+            const name = document.getElementById('fullName').value.trim();
+            const sector = document.getElementById('sector').value.trim();
+
+            if (!name || !sector) {
+                alert("Por favor, ingrese Nombre, Apellido y Sector.");
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('quizForm'));
+            let score = 0;
+            let resultsCSV = [];
+            let feedbackHTML = "";
+
+            for (let i = 0; i < quizData.length; i++) {
+                const item = quizData[i];
+                const userAns = formData.get(item.id);
+
+                if (!userAns) {
+                    alert("Debe responder todas las preguntas.");
+                    return;
+                }
+
+                const isCorrect = (userAns === item.correct);
+                if (isCorrect) score++;
+                resultsCSV.push(isCorrect ? "CORRECTA" : "INCORRECTA");
+
+                feedbackHTML += `
+                    <div class="feedback-item ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
+                        <strong>${item.text}</strong><br>
+                        Resultado: ${isCorrect ? '✅ Correcta' : '❌ Incorrecta'}
+                        ${!isCorrect ? `<span class="correct-answer-text">La respuesta correcta era: ${item.options.find(o => o.startsWith(item.correct))}</span>` : ''}
+                    </div>
+                `;
+            }
+
+            // Datos para el CSV - Puntuación después de Nombre según corrección previa
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-AR');
+            const scoreValue = score;
+
+            const header = ["Fecha", "Apellido y Nombre", "Sector", "Puntuacion", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10"];
+            const dataRow = [dateStr, name, sector, scoreValue, ...resultsCSV];
+
+            const lineBreak = "\r\n";
+            let csvContent = "sep=;" + lineBreak;
+            csvContent += header.join(";") + lineBreak;
+            csvContent += dataRow.join(";");
+
+            const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            // Actualizar Interfaz
+            document.getElementById('finalScore').innerText = `${score} / 10`;
+            document.getElementById('feedbackList').innerHTML = feedbackHTML;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('quizForm').style.display = 'none';
+
+            // Descarga
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Evaluacion_Maquinas_Manuales_${name.replace(/ /g, "_")}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
